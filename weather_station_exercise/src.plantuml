@@ -1,0 +1,69 @@
+@startuml
+
+!theme plain
+top to bottom direction
+skinparam linetype ortho
+skinparam classAttributeIconSize 0
+hide empty members
+
+interface WeatherObserver {
+    + update(temperature: double, humidity: double, pressure: double): void
+}
+
+class WeatherStation {
+    - observers: Set<WeatherObserver> {readOnly}
+    - temperature: double
+    - humidity: double
+    - pressure: double
+
+    + subscribe(observer: WeatherObserver): void
+    + unsubscribe(observer: WeatherObserver): void
+    + setMeasurements(temperature: double, humidity: double, pressure: double): void
+    - notifyObservers(temperature: double, humidity: double, pressure: double): void
+}
+
+class CurrentConditionsDisplay {
+    + update(temperature: double, humidity: double, pressure: double): void
+    + display(temperature: double, humidity: double, pressure: double): void
+}
+
+class TemperatureAlert {
+    + update(temperature: double, humidity: double, pressure: double): void
+    + checkTemperature(temperature: double): void
+}
+
+class TemperatureStatistics {
+    - minimum: double
+    - maximum: double
+    - total: double
+    - count: long
+
+    + update(temperature: double, humidity: double, pressure: double): void
+}
+
+class WeatherDataGenerator {
+    - t: double
+
+    + getValues(): double[]
+}
+
+class Main {
+    {static} + main(args: String[]): void
+}
+
+' Interface realizations
+CurrentConditionsDisplay ..|> WeatherObserver
+TemperatureAlert ..|> WeatherObserver
+TemperatureStatistics ..|> WeatherObserver
+
+' Subscription association: observers exist independently of stations
+WeatherStation "0..*" --> "0..*" WeatherObserver : observers
+
+' Main creates and connects the application objects
+Main ..> WeatherStation : <<create>>
+Main ..> CurrentConditionsDisplay : <<create>>
+Main ..> TemperatureAlert : <<create>>
+Main ..> TemperatureStatistics : <<create>>
+Main ..> WeatherDataGenerator : <<create>>
+
+@enduml
